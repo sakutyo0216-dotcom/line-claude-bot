@@ -90,6 +90,22 @@ TOOLS = [
         },
     },
     {
+        "name": "kyotei_predict",
+        "description": (
+            "競艇（ボートレース）の予想をします。公式サイトの出走表データを取得し、"
+            "本命/対抗/穴・買い目を返します。競艇場名とレース番号が必要です。"
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "venue": {"type": "string", "description": "競艇場名（例: 戸田, 桐生, 大村, 住之江）"},
+                "race_no": {"type": "integer", "description": "レース番号（1〜12）"},
+                "date": {"type": "string", "description": "開催日 YYYYMMDD（省略時は当日）"},
+            },
+            "required": ["venue", "race_no"],
+        },
+    },
+    {
         "name": "list_schedules",
         "description": "登録済みの定期タスク一覧を返します。",
         "input_schema": {"type": "object", "properties": {}},
@@ -140,6 +156,12 @@ def execute_tool(name: str, inp: dict, user_id: str) -> str:
             save_schedule(user_id, inp["task_id"], cron, inp["description"], inp["prompt"])
             register_schedule(user_id, inp["task_id"], cron, inp["prompt"])
             return f"登録完了: {inp['description']} ({inp['schedule']})"
+
+        elif name == "kyotei_predict":
+            from kyotei import predict as kyotei_predict
+            return kyotei_predict(
+                inp["venue"], inp.get("race_no"), inp.get("date"), for_line=True
+            )
 
         elif name == "list_schedules":
             schedules = [s for s in load_schedules() if s["user_id"] == user_id]

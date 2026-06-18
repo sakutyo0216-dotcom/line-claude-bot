@@ -1,6 +1,7 @@
 """
 統合 LINE Bot + エージェント
 - ホール名を送る    → パチンコホール分析（熱い日・注力機種・台番末尾）
+- 「競艇 戸田 3R」  → 競艇（ボートレース）の出走表から予想
 - 「最新予想」      → 直近の競馬予想レポート一覧
 - 「〇〇ステークス」→ 該当レースの予想を返す
 - 「ホール一覧」    → 千葉県登録ホール一覧
@@ -21,6 +22,7 @@ import anthropic
 from analyze_hall import run_analysis, get_data, list_hall_names, find_hall
 from memory_db import init_db, save_message
 from agent import run_agent
+from kyotei import is_kyotei_request, predict as kyotei_predict
 
 KEIBA_DIR = os.path.join(os.path.dirname(__file__), "..", "keiba-predictor")
 
@@ -172,6 +174,16 @@ def _get_reply(text: str, user_id: str) -> str:
             reply = run_analysis(hall_name, for_line=True)
         except Exception as e:
             reply = f"分析中にエラーが発生しました: {e}"
+        save_message(user_id, "user", text)
+        save_message(user_id, "assistant", reply)
+        return reply
+
+    # ── 競艇: 出走表から予想（競馬より先に判定。「予想」を競馬に奪われないように） ──
+    if is_kyotei_request(text):
+        try:
+            reply = kyotei_predict(text, for_line=True)
+        except Exception as e:
+            reply = f"競艇予想の生成中にエラーが発生しました: {e}"
         save_message(user_id, "user", text)
         save_message(user_id, "assistant", reply)
         return reply

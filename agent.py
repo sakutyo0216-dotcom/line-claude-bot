@@ -13,6 +13,7 @@ SYSTEM_PROMPT = """あなたは高機能LINEアシスタントエージェント
 
 能力:
 - web_search: 最新情報・ニュース・価格をウェブ検索
+- kyotei_predict: 競艇（ボートレース）の出走表から予想（競艇場名+レース番号）
 - file_write/read/list: ファイルの作成・読み書き
 - remember/recall: 重要情報を永続記憶
 - schedule_task: 定期タスクの登録・管理
